@@ -1,224 +1,64 @@
-# QuickSpeak - ASR Desktop Floating Window v1.0.2
+# QuickSpeak v2.3.0
 
 [中文版](README.md)
 
-A modern, lightweight desktop floating window application built with Python + PySide6.
-It includes a compact **frontend UI** and a **simple backend service example**, designed to work with Alibaba's open-source **Qwen3-ASR-1.7B** speech recognition model.
+A lightweight desktop speech-to-text & media timestamp transcription tool built with **PySide6 + FastAPI**, supporting **Doubao SeedASR 2.0**, **any OpenAI-compatible ASR API** (SiliconFlow, Groq, OpenAI, self-hosted Faster-Whisper/Speaches, etc.), and **local `Qwen3-ASR-0.6B` (BF16)**.
 
-## 🌟 Latest Updates (v1.0.2)
+## ✨ Key Features
 
-- **Rich Text Editor (Creative Mode)**:
-  - Click the "Creative Mode" button to expand the floating window into a spacious editing area.
-  - In creative mode, transcribed text is **automatically appended** to preserve history.
-  - Rich text editing toolbar: supports **Bold**, *Italic*, <u>Underline</u>, and **font size** adjustment.
-  - Save formatted text directly as **Word (`.docx`)** or plain TXT files.
-  - To prevent accidental operations, the "Exit Creative" button is disabled during recording; exiting creative mode prompts a confirmation dialog.
-- **Normal Mode Optimization**: No longer accumulates history by default — only the latest transcribed sentence is displayed, keeping the interface minimal.
+### 1. Quick Voice Input (Default Mode)
+- **Global Mouse Side-Button / Hotkey Trigger**: Bound to Mouse X1 (Back) by default (configurable to X2, Middle button, or programmable F13–F24 keys) with native event suppression so browsers/editors won't accidentally navigate back/forward.
+- **Non-Focus-Stealing Floating HUD**: Pressing the trigger opens a compact bottom-center floating capsule (live waveform + timer) without stealing focus from your target input box. Press again (or release in hold mode) to automatically paste text at the cursor and restore your previous clipboard.
+- **Personal Glossary / Hotwords**: Manage custom domain terms (injected into `Qwen3-ASR` context, Doubao hotwords, and OpenAI `prompt`), batch import `.txt/.md/.csv`, and define automatic typo replacement rules.
 
-## 💻 System Requirements
+### 2. Speech Workbench
+- **Direct Audio/Video Import & Sentence Timestamps**: Import `.mp4/.mkv/.mov/.webm/.wav/.mp3/.m4a/.flac` files and enable sentence timestamps to split clauses by punctuation and export **CSV (UTF-8 BOM) / SRT / JSON**.
+- **Creative Mode**: Rich-text editing (Bold / Italic / Underline / Font Size), text import, and TXT / Word (`.docx`) export.
 
-### Frontend Only (Connecting to Remote Backend)
+### 3. Personal Speech Corpus & LoRA Export
+- Automatically saves microphone recordings and transcriptions locally (`app/data/corpus/` by default, configurable) for reviewing, editing, and exporting **LoRA fine-tuning datasets**.
 
-If you only run the frontend window and the backend service is deployed on another machine, the frontend itself is very lightweight:
-
-- **RAM**: **500MB** is sufficient
-- **VRAM**: **Not required**
-- **OS**: Windows / macOS / Linux
-
-### Frontend + Backend on the Same Machine
-
-If both frontend and backend run on the same device (loading the Qwen3-ASR-1.7B model locally for inference), your device should meet:
-
-- **RAM**: At least **4GB** available
-- **VRAM**: At least **2GB** (GPU recommended; CPU inference is possible but slower)
-- **Environment Recommendations**:
-  - **Linux (Recommended)**: Deploy the backend on Linux or Docker with **vLLM** for significantly faster inference.
-  - **Windows**: Running local model inference on Windows is relatively slow and only suitable for testing.
+### 4. Multi-Engine Switching
+- **Doubao Speech 2.0 (Cloud)**: Connects to Volcengine `volc.seedasr.auc` with hotword injection and sentence timestamps.
+- **Any OpenAI-Compatible Audio API (`/v1/audio/transcriptions`)**: Includes one-click presets for **SiliconFlow (`FunAudioLLM/SenseVoiceSmall`)**, **Groq (`whisper-large-v3-turbo`)**, **OpenAI (`whisper-1` / `gpt-4o-mini-transcribe`)**, and **local/self-hosted Faster-Whisper / Speaches**, plus arbitrary custom Base URLs & model names.
+- **Local `Qwen3-ASR-0.6B` (BF16)**: Uses ~2.0 GB resident VRAM on CUDA GPUs, loads `Qwen3-ForcedAligner-0.6B` only on demand and unloads immediately afterwards, and runs silently under frontend Job Object lifecycle management.
 
 ---
 
-## Core Features
+## 🚀 Quick Start
 
-### 🎤 Recording & Transcription
-- **One-Click Recording**: Start/stop recording with a real-time timer (`MM:SS`)
-- **Cancel Recording**: Cancel recording at any time without triggering transcription
-- **Multi-Microphone Support**: Switch input devices freely in Settings
-- **Auto Transcription**: Automatically calls the Qwen3-ASR API after recording ends
-- **Import Audio**: Import local audio files (`.wav` `.mp3` `.flac` `.ogg` `.m4a`) for transcription
+### Option 1: Lightweight GitHub Releases (~71 MB, No Bundled Models)
+Download from [GitHub Releases](https://github.com/starsidin/QuickSpeak/releases), extract, and run `QuickSpeak.exe`:
+- **`QuickSpeak-v2.3.0-Cloud-Windows-x64.zip`**: Frontend-only cloud edition (no backend scripts, no models). Ready for Doubao 2.0, any OpenAI-compatible API, or a remote QuickSpeak server.
+- **`QuickSpeak-v2.3.0-Lite-WithBackend-Windows-x64.zip`**: Includes `backend/` scripts without bundled PyTorch or model weights. Works immediately in cloud mode, or run `backend/download_model.py` / `backend/start_backend.bat` to download `Qwen3-ASR-0.6B` & `Qwen3-ForcedAligner-0.6B` on demand.
 
-### ✏️ Text Editing & Management
-- **Editable Text Area**: Transcribed text can be edited directly in the interface
-- **Clear**: One-click clear of the current text
-- **Copy**: Manually copy transcribed text to the system clipboard
-- **Auto Copy**: Automatically copy results to clipboard after each transcription (in normal mode)
-- **Save Recording**: Save the current recording as a `.wav` file
-- **Save as TXT**: Save edited text as a `.txt` file
+### Option 2: Run from Source
+```powershell
+# 1. Create virtual environment and install dependencies
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-### 🎨 Creative Mode (Rich Text Editor)
-- **Expanded Window**: The floating window automatically enlarges when entering creative mode
-- **History Accumulation**: Transcribed text is automatically appended to the end, preserving context
-- **Rich Text Formatting**:
-  - **Bold** / *Italic* / <u>Underline</u>
-  - Font size adjustment (8pt – 72pt)
-- **Import Text**: Import `.txt` and `.docx` (Word) files, preserving original formatting
-- **Export as Word**: Save formatted text as a `.docx` file
-- **Export as TXT**: Save plain text as a `.txt` file
-- **Accident Prevention**: "Exit Creative" button is disabled during recording; exiting prompts a confirmation dialog
+# (Optional: for local Qwen3-ASR-0.6B inference, install CUDA PyTorch and download models)
+.\.venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe backend\download_model.py
 
-### 🖥️ UI & Interaction
-- **Always on Top**: Stays above all other windows
-- **Frameless Drag**: Drag the window by holding anywhere on its surface
-- **Resize Handle**: Drag the bottom-right corner grip to resize freely
-- **Minimize to Taskbar**: Click `—` to minimize to the taskbar
-- **System Tray**: Click `×` to hide to the system tray (bottom-right tray icon); double-click to restore, right-click to quit
-- **Settings Panel**: Click the ⚙ gear button to modify the backend API URL and select a microphone device — changes are automatically saved
-- **Backend Health Monitoring**: Automatically checks the backend connection status on startup, shown in real time
-
----
-
-## 🚀 Backend Setup Guide (Qwen3-ASR-1.7B)
-
-The project includes a simple backend example in the `backend/` directory, built with FastAPI, providing an OpenAI-compatible API interface powered by the `qwen-asr` library.
-
-> ⚠️ **Important**: This backend is intended for **demonstration and local testing only** — **not recommended for production use**. Running on Windows may be noticeably slow due to limited inference efficiency. For production or high-performance scenarios, please refer to the recommended deployment solutions below.
-
-### 🌍 Platform Recommendations by Region
-
-Due to differences in network access speed, we recommend different platforms for model downloading and deployment:
-
-| Region | Recommended Platform | Notes |
-|--------|---------------------|-------|
-| 🇨🇳 **Users in China** | [**ModelScope**](https://modelscope.cn) | Fast domestic access, stable downloads — recommended |
-| 🌐 **International Users** | [**Hugging Face**](https://huggingface.co) | Wide global CDN coverage, better download speed |
-
-### 1. Install Dependencies
-
-From the project root directory, install all required environments (frontend UI and backend model dependencies):
-
-```bash
-pip install -r requirements.txt
+# 2. Launch silently on Windows
+wscript 启动说记.vbs
 ```
 
-### 2. Download Model (~3.4 GB)
+### Option 3: Build Release Packages
+```powershell
+# Build both lightweight packages (Cloud + Lite-WithBackend) into release/
+.\.venv\Scripts\python.exe build_release.py --target release
 
-Choose based on your region:
-
-#### 🇨🇳 Users in China — Download via ModelScope
-
-Use the built-in download script, which pulls the model from the [ModelScope Repository](https://modelscope.cn/models/qwen/Qwen3-ASR-1.7B) to `backend/models/Qwen3-ASR-1.7B`:
-
-```bash
-python backend/download_model.py
-```
-
-#### 🌐 International Users — Download via Hugging Face
-
-Use the `huggingface-cli` tool to download from the [Hugging Face Repository](https://huggingface.co/Qwen/Qwen3-ASR-1.7B):
-
-```bash
-pip install huggingface_hub
-huggingface-cli download Qwen/Qwen3-ASR-1.7B --local-dir backend/models/Qwen3-ASR-1.7B
-```
-
-### 3. Start Backend Service
-
-After the model is downloaded, start the backend:
-
-```bash
-python backend/main.py
-```
-
-> **Tip**: The service starts at `http://localhost:8000` by default. The model is loaded automatically (to GPU if available, otherwise CPU). You should see `Model loaded successfully!` when ready.
-
-### 4. API Reference
-
-The backend provides an **OpenAI-compatible** API, making it easy to integrate with various frontends and tools.
-
-#### Endpoint Format
-
-When connecting the frontend to the backend, the **API URL** in Settings should include the `/v1` path, e.g.:
-
-```
-http://localhost:8000/v1
-```
-
-Actual request paths are constructed automatically by the frontend:
-
-| Function | Method | Full Path |
-|----------|--------|-----------|
-| Model List (Health Check) | `GET` | `{base_url}/models` → `http://localhost:8000/v1/models` |
-| Speech Transcription | `POST` | `{base_url}/chat/completions` → `http://localhost:8000/v1/chat/completions` |
-
-#### Transcription Request Format
-
-The request body follows the OpenAI Chat Completions specification, with audio transmitted as a Base64 Data URL:
-
-```json
-POST /v1/chat/completions
-Content-Type: application/json
-
-{
-  "model": "Qwen3-ASR-1.7B",
-  "messages": [
-    {
-      "role": "user",
-      "content": [
-        {
-          "type": "audio_url",
-          "audio_url": {
-            "url": "data:audio/wav;base64,<BASE64_ENCODED_AUDIO>"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
-Response format:
-
-```json
-{
-  "id": "chatcmpl-xxxxx",
-  "object": "chat.completion",
-  "model": "Qwen3-ASR-1.7B",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "Transcribed text content"
-      },
-      "finish_reason": "stop"
-    }
-  ]
-}
+# Or include the self-contained Portable-Full package with CUDA runtime & 0.6B models
+.\.venv\Scripts\python.exe build_release.py --target all
 ```
 
 ---
 
-## 🚀 Frontend Usage Guide
+## 🔒 Privacy
+- Personal settings (API keys), glossary (`vocabulary.json`), speech corpus (`corpus/`), and logs are stored locally under `app/data/` (or `data/` in packaged builds) and excluded via `.gitignore`.
 
-### Running the Frontend Window
-
-(All environments are already installed, so you can run directly)
-
-```bash
-python app/main.py
-```
-
-> **Tip**: After launching, click the ⚙ (gear) button to verify or modify the backend API URL (default: `http://localhost:8000/v1`).
->
-> - Click `—`: Minimize to the taskbar.
-> - Click `×`: Hide to system tray (bottom-right icon). Double-click to restore, right-click to quit completely.
-
----
-
-## 📚 References
-
-The backend speech recognition capability is powered by Alibaba Tongyi Lab's open-source **Qwen3-ASR** model. Qwen3-ASR is a multilingual speech recognition system supporting 52 languages and dialects.
-
-- **Official Tech Blog / Paper**: [Qwen3-ASR: Alibaba's Open-Source Speech Recognition System](https://qwen-ai.com/qwen-asr/)
-- **HuggingFace Repository**: [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B)
-- **ModelScope Repository**: [Qwen/Qwen3-ASR-1.7B](https://modelscope.cn/models/qwen/qwen3-asr-1.7b)
-- **GitHub Source Code**: [QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)
+## 📚 Acknowledgements
+- [QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) (`Qwen3-ASR-0.6B` & `Qwen3-ForcedAligner-0.6B`)

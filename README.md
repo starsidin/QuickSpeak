@@ -1,225 +1,64 @@
-# 说记 QuickSpeak - ASR 桌面悬浮窗 v1.0.2
+# 说记 QuickSpeak v2.3.0
 
-[English Version](README_EN.md)
+[English](README_EN.md)
 
-这是一个基于 Python + PySide6 的现代化、轻量级桌面悬浮窗应用。
-不仅包含了一个小巧方便的**前端界面**，还附带了一个**简单的后端服务使用案例**，专门适配并调用阿里开源的 **Qwen3-ASR-1.7B** 语音识别模型。
+基于 **PySide6 + FastAPI** 的轻量级桌面语音输入与音视频时间轴转写工具，支持 **豆包语音模型 2.0**、**任意 OpenAI 兼容语音 API**（硅基流动 / Groq / OpenAI / 自定义）以及 **本地千问 `Qwen3-ASR-0.6B` (BF16)**。
 
-## 🌟 最新版本更新 (v1.0.2)
+## ✨ 核心特性
 
-- **新增富文本编辑器（创作模式）**：
-  - 点击“创作模式”按钮，悬浮窗将自动放大，为您提供宽敞的编辑区域。
-  - 在创作模式下，识别的文本将**自动保留历史记录**并追加到末尾。
-  - 提供富文本编辑工具栏：支持修改**加粗**、*斜体*、<ins>下划线</ins>以及**调节字体大小**。
-  - 支持将带有格式的文本直接**保存为 Word (`.docx`)** 文件或普通的 TXT 文件。
-  - 为防止误操作，在开始录音时会自动禁用“退出创作”按钮，退出创作模式时会弹出确认清空提示。
-- **普通模式优化**：不再默认堆叠历史记录，每次识别只显示最新的一句话，保持界面极简。
+### 1. 板块一：快捷语音输入（默认模式）
+- **鼠标侧键一键唤起**：默认绑定鼠标侧键 1（后退键，支持切换或录制侧键 2 / 鼠标中键 / 可编程 F13~F24 键），并自动拦截侧键原功能，防止浏览器或编辑器误触后退/前进。
+- **无焦点抢占悬浮胶囊**：按下侧键在屏幕底部居中弹出暗色磨砂悬浮识别窗（实时波形 + 计时），绝不抢走目标输入框焦点；再按一下结束识别，文字直接输入到当前光标所在输入框（并自动恢复原有剪贴板）。
+- **个人词库 / 知识库**：支持添加常用专业名词、批量导入 `.txt/.md/.csv`（注入 `Qwen3-ASR` 上下文、豆包热词与 OpenAI `prompt`）以及易错词自动替换规则。
 
-## 💻 推荐设备与系统要求
+### 2. 板块二：语音工作台（按需切换）
+- **音视频直导 + 按句时间戳**：支持直接导入 `.mp4/.mkv/.mov/.webm/.wav/.mp3/.m4a/.flac` 等音视频文件，开启「按句时间戳」后自动按逗号/句号等标点精准切分每一句起止时间，一键导出 **CSV（UTF-8 BOM，Excel 直开无乱码）/ SRT / JSON**。
+- **创作模式**：保留富文本编辑（加粗 / 斜体 / 下划线 / 字号）、文本导入及 TXT / Word (`.docx`) 导出。
 
-### 仅前端（连接远程后端）
+### 3. 个人语音语料库与 LoRA 训练集导出
+- 支持自动记录每次麦克风录音与识别结果（默认保存在 `app/data/corpus/`，可自定义目录），支持在语料库弹窗中浏览、试听、修订文本并导出标准 **LoRA 微调训练集**。
 
-如果仅运行前端悬浮窗界面，而后端服务部署在其他机器上，前端本身非常轻量：
+### 4. 多引擎自由切换（云端零部署 + 本地低显存）
+- **豆包语音模型 2.0（云端 API）**：对接火山引擎 `volc.seedasr.auc`，支持词库热词注入与按句时间戳。
+- **任意 OpenAI 兼容语音 API**：支持标准 `/v1/audio/transcriptions` 接口，内置 **硅基流动 SiliconFlow (`FunAudioLLM/SenseVoiceSmall`)**、**Groq (`whisper-large-v3-turbo`)**、**OpenAI (`whisper-1` / `gpt-4o-mini-transcribe`)**、**自建 Faster-Whisper / Speaches** 等预设，也支持自定义 Base URL 与模型名。
+- **本地千问 `Qwen3-ASR-0.6B`（原生 BF16）**：RTX 显卡常驻显存约 **~2.0 GB**，按需加载 `Qwen3-ForcedAligner-0.6B` 对齐模型并在对齐完成后立即释放显存；前端无黑框静默托管，切换云端引擎或退出软件时自动停止后端释放全部显存。
 
-- **系统内存 (RAM)**：**4g** 即可
-- **显存 (VRAM)**：**无要求**
-- **操作系统**：Windows / macOS / Linux 均可
+---
 
-### 前后端同机部署
+## 🚀 快速使用
 
-如果**前后端都在同一台设备上运行**（即本地加载 Qwen3-ASR-1.7B 模型进行推理），设备需要满足以下要求：
+### 方式一：下载 GitHub Releases 轻量化整合包（推荐，不含模型，体积 ~71 MB）
+前往 [GitHub Releases](https://github.com/starsidin/QuickSpeak/releases) 按需下载对应压缩包，解压后双击 `QuickSpeak.exe` 即可运行：
+- **`QuickSpeak-v2.3.0-Cloud-Windows-x64.zip`**（纯前端云端版）：无本地后端与模型依赖，适合直接使用 **豆包语音 2.0**、**硅基流动 / Groq / OpenAI 兼容 API** 或远程自建服务。
+- **`QuickSpeak-v2.3.0-Lite-WithBackend-Windows-x64.zip`**（轻量带后端脚本版）：包含 `backend/` 服务端脚本，不含大型 PyTorch 与模型权重；既可直接用云端引擎，也可按 `使用说明.txt` 运行 `backend/download_model.py` 自动从 ModelScope 下载本地模型。
 
-- **系统内存 (RAM)**：至少需要 **4GB** 可用内存
-- **显存 (VRAM)**：至少需要 **4GB** 显存（推荐使用 GPU，CPU 推理亦可但较慢）
-- **运行环境建议**：
-  - **Linux 环境（推荐）**：强烈建议将后端部署在 Linux 或 Docker 上，并使用 **vLLM** 进行推理，速度显著优于 Windows
-  - **Windows 环境**：在 Windows 上运行本地模型推理速度相对较慢，仅适合测试体验
+### 方式二：源码运行
+```powershell
+# 1. 创建虚拟环境并安装基础依赖
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-***
+# （若需本机运行本地 Qwen3-ASR-0.6B，请安装 CUDA 版 PyTorch 并下载模型）
+.\.venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe backend\download_model.py
 
-## 核心功能
-
-### 🎤 录音与识别
-- **一键录音**：点击开始/停止录音，带实时计时器显示（`MM:SS`）
-- **取消录音**：录音过程中可随时取消，不触发识别
-- **多麦克风支持**：在设置中可自由切换输入设备
-- **自动转写**：录音结束后自动调用 Qwen3-ASR 接口进行语音识别
-- **导入音频**：支持导入本地音频文件（`.wav` `.mp3` `.flac` `.ogg` `.m4a`）进行识别
-
-### ✏️ 结果编辑与管理
-- **可编辑文本框**：识别结果可直接在界面中编辑修改
-- **清空**：一键清空当前文本
-- **复制**：手动复制识别结果到系统剪贴板
-- **自动复制**：开启后每次识别完成自动将结果复制到剪贴板（普通模式下生效）
-- **保存录音**：将当前录音保存为 `.wav` 文件
-- **保存文本**：将编辑后的文本保存为 `.txt` 文件
-
-### 🎨 创作模式（富文本编辑器）
-- **窗口放大**：进入创作模式后悬浮窗自动扩展为更大的编辑区域
-- **历史记录累积**：创作模式下每次识别的文本自动追加到末尾（保留历史）
-- **富文本格式**：
-  - **加粗** / *斜体* / <u>下划线</u>
-  - 字号调节（8pt ~ 72pt）
-- **导入文本**：支持导入 `.txt` 和 `.docx`（Word）文件，保留原格式
-- **导出 Word**：将带格式的文本保存为 `.docx` 文件
-- **导出 TXT**：将纯文本保存为 `.txt` 文件
-- **防误操作**：录音期间自动禁用"退出创作"按钮；退出创作模式时弹出确认提示
-
-### 🖥️ 界面交互
-- **悬浮窗置顶**：始终保持在所有窗口之上，不掉落
-- **无边框拖拽**：任意位置按住鼠标拖拽移动窗口
-- **右下角缩放**：右下角拖拽手柄自由调整窗口大小
-- **折叠到任务栏**：点击 `—` 最小化到任务栏
-- **系统托盘驻留**：点击 `×` 隐藏到系统托盘（右下角图标），双击托盘图标恢复，右键彻底退出
-- **设置面板**：点击 ⚙ 齿轮按钮，可修改后端 API 地址和选择麦克风设备，修改后自动保存并持久化
-- **后端健康监测**：启动时自动检测后端连接状态，界面实时显示
-
-***
-
-## 🚀 后端服务使用指南 (Qwen3-ASR-1.7B)
-
-本项目在 `backend/` 目录下附带了一个基于 FastAPI 构建的**简单后端服务使用案例**，提供兼容 OpenAI 格式的 API 接口，底层使用 `qwen-asr` 官方库进行推理。
-
-> ⚠️ **重要提示**：此后端仅为演示和本地测试用途，**不建议直接用于生产环境**。在 Windows 上运行时，由于推理效率较低，速度可能会明显偏慢。如需在生产环境或高性能场景下使用，建议参考下方推荐方案自行部署。
-
-### 🌍 国内/国外用户的部署推荐
-
-由于网络环境和访问速度的差异，针对不同地区的用户，我们推荐不同的模型下载与部署方式：
-
-| 用户地区 | 推荐平台 | 说明 |
-|---------|---------|------|
-| 🇨🇳 **国内用户** | [**ModelScope（魔搭社区）**](https://modelscope.cn) | 国内访问速度快，下载稳定，推荐优先使用 |
-| 🌐 **国外用户** | [**Hugging Face**](https://huggingface.co) | 海外节点覆盖广，下载速度更优 |
-
-### 1. 安装依赖
-
-进入项目根目录，安装项目所需的全部环境（前端界面与后端模型依赖）：
-
-```bash
-pip install -r requirements.txt
+# 2. 无黑框一键启动（前端自动静默托管）
+wscript 启动说记.vbs
 ```
 
-### 2. 下载模型（约 3.4GB）
+### 方式三：自行构建发行包
+```powershell
+# 默认构建两个轻量化发行包（Cloud + Lite-WithBackend）输出到 release/
+.\.venv\Scripts\python.exe build_release.py --target release
 
-根据你所在的地区，选择以下其中一种方式：
-
-#### 🇨🇳 国内用户 — 通过 ModelScope 下载
-
-使用项目内置的下载脚本，该脚本会从 [ModelScope 仓库](https://modelscope.cn/models/qwen/Qwen3-ASR-1.7B) 拉取模型到 `backend/models/Qwen3-ASR-1.7B` 目录：
-
-```bash
-python backend/download_model.py
+# 如需同时构建包含便携 Python CUDA 运行时与 0.6B 模型的完整版
+.\.venv\Scripts\python.exe build_release.py --target all
 ```
 
-#### 🌐 国外用户 — 通过 Hugging Face 下载
+---
 
-推荐使用 `huggingface-cli` 工具从 [Hugging Face 仓库](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) 下载模型：
+## 🔒 隐私与安全说明
+- 个人配置（含 API Key）、个人词库（`vocabulary.json`）、录音语料（`corpus/`）和日志默认仅保存在本地 `app/data/`（打包版为 `data/`）目录下，且已被 `.gitignore` 严格忽略，不会同步到代码仓库。
 
-```bash
-pip install huggingface_hub
-huggingface-cli download Qwen/Qwen3-ASR-1.7B --local-dir backend/models/Qwen3-ASR-1.7B
-```
-
-### 3. 启动后端服务
-
-模型下载完成后，直接启动后端：
-
-```bash
-python backend/main.py
-```
-
-> **提示**：服务默认会在 `http://localhost:8000` 启动。启动时会自动加载模型到 GPU（如果可用）或 CPU。出现 `Model loaded successfully!` 即表示启动成功。
-
-### 4. API 接口说明
-
-后端提供 **OpenAI 兼容格式** 的 API 接口，方便与各类前端或工具对接。
-
-#### 接口地址格式
-
-前端连接后端时，设置中的 **API 地址** 需要填写到 `/v1` 层级，例如：
-
-```
-http://localhost:8000/v1
-```
-
-实际请求的完整路径由前端自动拼接：
-
-| 功能 | 请求方法 | 完整路径 |
-|------|---------|---------|
-| 模型列表（健康检查） | `GET` | `{base_url}/models` → `http://localhost:8000/v1/models` |
-| 语音识别转写 | `POST` | `{base_url}/chat/completions` → `http://localhost:8000/v1/chat/completions` |
-
-#### 转写接口请求格式
-
-请求体遵循 OpenAI Chat Completions 规范，音频通过 Base64 Data URL 传递：
-
-```json
-POST /v1/chat/completions
-Content-Type: application/json
-
-{
-  "model": "Qwen3-ASR-1.7B",
-  "messages": [
-    {
-      "role": "user",
-      "content": [
-        {
-          "type": "audio_url",
-          "audio_url": {
-            "url": "data:audio/wav;base64,<BASE64_ENCODED_AUDIO>"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
-返回格式：
-
-```json
-{
-  "id": "chatcmpl-xxxxx",
-  "object": "chat.completion",
-  "model": "Qwen3-ASR-1.7B",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "识别出的文本内容"
-      },
-      "finish_reason": "stop"
-    }
-  ]
-}
-```
-
-***
-
-## 🚀 前端界面使用指南
-
-### 运行前端悬浮窗
-
-（由于环境已统一安装，您可以直接运行）
-
-```bash
-python app/main.py
-```
-
-> **提示**：启动后，您可以点击界面上的 ⚙（齿轮）按钮，确认或修改后端 API 地址（默认为 `http://localhost:8000/v1`）。
->
-> - 点击 `—`：窗口折叠到任务栏。
-> - 点击 `×`：窗口最小化隐藏到系统托盘（右下角电脑图标），双击图标恢复，右键图标彻底退出。
-
-***
-
-## 📚 引用与参考资料
-
-本项目的后端语音识别能力由阿里云通义实验室开源的 **Qwen3-ASR** 模型提供支持。Qwen3-ASR 是一个支持 52 种语言和方言的多语种语音识别系统。
-
-- **官方技术博客 / 论文**：[Qwen3-ASR: Alibaba's Open-Source Speech Recognition System](https://qwen-ai.com/qwen-asr/)
-- **HuggingFace 仓库**：[Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B)
-- **ModelScope (魔搭) 仓库**：[Qwen/Qwen3-ASR-1.7B](https://modelscope.cn/models/qwen/qwen3-asr-1.7b)
-- **GitHub 开源代码库**：[QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)
-
+## 📚 致谢
+- [QwenLM/Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)（`Qwen3-ASR-0.6B` & `Qwen3-ForcedAligner-0.6B`）

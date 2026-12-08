@@ -6,18 +6,19 @@ sounddevice>=0.4.6
 soundfile>=0.12.1
 requests>=2.31.0
 numpy>=1.24.0
-pyinstaller>=6.3.0
 python-docx
 pyyaml
 pynput
 
 # ---------------------------------------------------------
-# Backend Dependencies (API, ASR Model, PyTorch)
+# Backend Dependencies (API, Qwen3-ASR 0.6B/1.7B BF16, PyTorch)
 # ---------------------------------------------------------
-fastapi
-uvicorn
-pydantic
+fastapi>=0.110
+annotated-doc>=0.0.4
+uvicorn>=0.29
+pydantic>=2.6
 qwen-asr
+accelerate>=1.0.0
 torch
 torchaudio
 modelscope

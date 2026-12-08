@@ -4,57 +4,53 @@ __pycache__/
 *$py.class
 *.pyd
 
-# PyInstaller
+# Packaging & Release outputs (keep GitHub repo clean)
 build/
 dist/
 Dist/
+release/
+_archive/
+runtime/
 *.spec
-!QuickSpeak.spec
 *.pkg
 *.toc
 *.pyz
-build_exe.bat
-build_nuitka.bat
+QuickSpeak-*.zip
 
 # VS Code / IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
+.trae/
+.agents/
+.codex/
 
-# Temp files and Logs
+# Temp files, Media & Logs
 *.wav
+*.mp3
+*.mp4
+*.mkv
+*.mov
 *.tmp
 *.log
 
-# Backend Models (Do not commit large models)
+# Backend Models (Do not commit large model weights)
 backend/models/
 
 # Virtual Environments
+.venv/
 venv/
 env/
 .env/
-.venv/
-env.bak/
-venv.bak/
+backend/.venv/
 
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# API Keys (Do not commit API configuration)
+# User Data & Secrets (Do not commit personal API keys or vocab)
+app/data/
 app/api_config.py
 app/api_key.json
 app/api_key_config.py
-app/data/
 
-# Local-only files
-.trae/
-*.mp3
-PROJECT_EVALUATION.md
-QuickSpeak-*.zip
+# OS generated files
+.DS_Store
+Thumbs.db

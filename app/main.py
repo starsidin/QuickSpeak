@@ -11,14 +11,18 @@ from config import TEMP_DIR, APP_NAME, APP_VERSION, APP_AUTHOR
 def _get_icon_path():
     """获取图标文件路径"""
     if getattr(sys, 'frozen', False):
-        base = Path(os.path.dirname(sys.executable))
+        search_dirs = [Path(os.path.dirname(sys.executable))]
+        meipass = getattr(sys, '_MEIPASS', '')
+        if meipass:
+            search_dirs.append(Path(meipass))
     else:
-        base = Path(__file__).parent
+        search_dirs = [Path(__file__).parent]
     # 优先用 .ico，其次 .png
-    for ext in ('.ico', '.png'):
-        p = base / f'icon{ext}'
-        if p.exists():
-            return str(p)
+    for base in search_dirs:
+        for ext in ('.ico', '.png'):
+            p = base / f'icon{ext}'
+            if p.exists():
+                return str(p)
     return None
 
 def cleanup_temp_files():
